@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pingree Faculty AI Survey · Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --ink: #1a1a2e;
+    --ink-soft: #3d3d5c;
+    --paper: #f7f5f0;
+    --paper-warm: #ede9e0;
+    --accent: #c84b31;
+    --accent2: #2563a8;
+    --accent3: #1a7a4a;
+    --accent4: #8b5cf6;
+    --gold: #d4a017;
+    --border: #d0cbbf;
+    --card-bg: #ffffff;
+    --chip-bg: #e8e5df;
+    /* semantic aliases kept for existing markup */
+    --navy: var(--ink);
+    --navy2: var(--paper-warm);
+    --teal: var(--accent3);
+    --teal-light: #22a060;
+    --amber: var(--gold);
+    --amber-light: #e8b830;
+    --rose: var(--accent);
+    --rose-light: #d96045;
+    --slate: var(--ink-soft);
+    --slate-light: #6060a0;
+    --white: #ffffff;
+    --card: var(--card-bg);
+    --card2: var(--paper-warm);
+    --text: var(--ink);
+    --text-dim: var(--ink-soft);
+    --acceptable: var(--accent3);
+    --depends: var(--gold);
+    --notacceptable: var(--accent);
+    --radius: 12px;
+    --shadow: 0 2px 12px rgba(26,26,46,0.08);
+    --shadow-lg: 0 8px 32px rgba(26,26,46,0.13);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+ 
+  /* HEADER */
+  .site-header {
+    background: var(--ink);
+    color: white;
+    padding: 28px 40px 24px;
+    display: flex;
+    align-items: flex-end;
+    gap: 24px;
+    border-bottom: 3px solid var(--accent);
+    position: relative;
+  }
+  .header-inner { max-width: 1400px; margin: 0 auto; width: 100%; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+  .header-left {}
+  .school-tag {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #b0aec8;
+    margin-bottom: 6px;
+    display: flex; align-items: center; gap: 8px;
+    font-weight: 300;
+  }
+  .site-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(24px, 3.5vw, 36px);
+    color: white;
+    line-height: 1.1;
+    margin-bottom: 6px;
+    letter-spacing: -0.02em;
+  }
+  .site-title em { font-style: italic; color: #f4a261; }
+  .site-subtitle {
+    color: #b0aec8;
+    font-size: 13px;
+    font-weight: 300;
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .site-subtitle span { display: flex; align-items: center; gap: 5px; }
+  .dot { width: 3px; height: 3px; background: #b0aec8; border-radius: 50%; opacity: 0.6; }
+ 
+  /* STAT PILLS */
+  .stat-pills { display: flex; gap: 16px; flex-wrap: wrap; }
+  .stat-pill {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 8px;
+    padding: 8px 16px;
+    text-align: center;
+    min-width: 80px;
+  }
+  .stat-pill .num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    color: #f4a261;
+    line-height: 1;
+    display: block;
+  }
+  .stat-pill .lbl { font-size: 11px; color: #b0aec8; display: block; margin-top: 2px; }
+ 
+  /* FILTERS */
+  .filters-bar {
+    background: var(--card-bg);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 40px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .filters-inner { max-width: 1400px; margin: 0 auto; width: 100%; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .filter-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-soft); white-space: nowrap; }
+  .filter-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .filter-btn {
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 1.5px solid transparent;
+    background: var(--chip-bg);
+    color: var(--ink-soft);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .filter-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .filter-btn[data-val="all"].active { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .filter-divider { width: 1px; height: 24px; background: var(--border); margin: 0 4px; }
+  .showing-tag {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--ink-soft);
+    font-weight: 500;
+    white-space: nowrap;
+    background: var(--paper-warm);
+    border-radius: 20px;
+    padding: 4px 12px;
+  }
+ 
+  /* KPI ROW */
+  .kpi-row {
+    background: var(--paper);
+    border-bottom: 1px solid var(--border);
+    padding: 24px 40px;
+  }
+  .kpi-inner { max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+  .kpi-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 20px 16px;
+    display: flex; flex-direction: column; gap: 4px;
+    position: relative; overflow: hidden;
+    box-shadow: var(--shadow);
+    transition: box-shadow 0.2s;
+  }
+  .kpi-card:hover { box-shadow: var(--shadow-lg); }
+  .kpi-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: var(--accent);
+  }
+  .kpi-card.amber::before { background: var(--accent2); }
+  .kpi-card.rose::before { background: var(--accent3); }
+  .kpi-card.slate::before { background: var(--gold); }
+  .kpi-val {
+    font-family: 'DM Serif Display', serif;
+    font-size: 36px;
+    color: var(--ink);
+    line-height: 1;
+  }
+  .kpi-label { font-size: 12px; color: var(--ink-soft); line-height: 1.4; margin-top: 4px; }
+  .kpi-dash { display: none; }
+ 
+  /* MAIN */
+  main { max-width: 1400px; margin: 0 auto; padding: 32px 40px 64px; }
+ 
+  /* SECTION */
+  .section { margin-bottom: 48px; }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 20px;
+    margin-top: 40px;
+  }
+  .section-header:first-child { margin-top: 0; }
+  .section-q {
+    font-family: 'DM Serif Display', serif;
+    font-size: 14px;
+    color: var(--accent);
+    background: #fdf0ed;
+    border: 1.5px solid #f4c5bb;
+    border-radius: 6px;
+    padding: 2px 10px;
+    white-space: nowrap;
+  }
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    color: var(--ink);
+    font-weight: 400;
+  }
+  .section-line { flex: 1; height: 1px; background: var(--border); }
+ 
+  /* CHART CARD */
+  .chart-grid { display: grid; gap: 20px; }
+  .chart-grid.wide { grid-template-columns: 1fr; }
+  .chart-grid.two { grid-template-columns: repeat(2, 1fr); }
+  .chart-card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    display: flex; flex-direction: column;
+    transition: box-shadow 0.2s;
+  }
+  .chart-card:hover { box-shadow: var(--shadow-lg); }
+  .chart-card-header {
+    padding: 16px 20px 12px;
+    border-bottom: 1px solid var(--paper-warm);
+    display: flex; align-items: flex-start; gap: 10px;
+  }
+  .chart-card-header > div:first-child { flex: 1; min-width: 0; }
+  .chart-card-title { font-size: 14px; font-weight: 600; color: var(--ink); line-height: 1.3; }
+  .chart-card-sub { font-size: 11px; color: #888; margin-top: 2px; margin-bottom: 0; }
+  .chart-toggle { display: flex; gap: 4px; flex-shrink: 0; }
+  .chart-toggle button {
+    padding: 3px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--paper-warm);
+    color: var(--ink-soft);
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.12s;
+  }
+  .chart-toggle button:hover { background: var(--border); }
+  .chart-toggle button.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .chart-wrap {
+    flex: 1;
+    min-height: 220px;
+    max-height: 340px;
+    position: relative;
+    padding: 16px 18px 14px;
+  }
+  .chart-wrap.tall { min-height: 280px; max-height: 380px; }
+  .chart-wrap.xtall { min-height: 360px; max-height: 460px; }
+ 
+  /* SCENARIO GRID */
+  .scenario-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-top: 16px; }
+  .scenario-mini {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+  .scenario-mini-title { font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 2px; }
+  .scenario-mini-sub { font-size: 11px; color: #888; margin-bottom: 10px; }
+  .scenario-mini-toggle { display: flex; gap: 4px; margin-bottom: 8px; }
+  .scenario-mini-toggle button {
+    padding: 2px 8px; border-radius: 4px; border: 1px solid var(--border);
+    background: var(--paper-warm); color: var(--ink-soft); font-size: 10px; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; transition: all 0.12s;
+  }
+  .scenario-mini-toggle button:hover { background: var(--border); }
+  .scenario-mini-toggle button.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .scenario-mini-chart { height: 120px; position: relative; }
+ 
+  /* STACKED SCENARIO */
+  .stacked-toggle { display: flex; gap: 4px; flex-shrink: 0; }
+  .stacked-toggle button {
+    padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border);
+    background: var(--paper-warm); color: var(--ink-soft); font-size: 11px; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; transition: all 0.12s; font-weight: 500;
+  }
+  .stacked-toggle button:hover { background: var(--border); }
+  .stacked-toggle button.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+ 
+  /* LEGEND */
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 8px; padding: 0 18px 14px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-soft); }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .legend-box { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+ 
+  /* OPEN RESPONSES */
+  .quotes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+  .quote-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--ink);
+    box-shadow: var(--shadow);
+    position: relative;
+  }
+  .quote-card::before {
+    content: '"';
+    position: absolute; top: 8px; right: 14px;
+    font-family: 'DM Serif Display', serif;
+    font-size: 48px;
+    color: rgba(200,75,49,0.1);
+    line-height: 1;
+  }
+  .quote-role {
+    font-size: 10px;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+ 
+  /* FOOTER */
+  footer {
+    margin-top: 48px; padding: 24px 40px;
+    border-top: 1px solid var(--border);
+    text-align: center; color: var(--ink-soft); font-size: 12px;
+    background: var(--paper-warm);
+  }
+ 
+  /* RESPONSIVE */
+  @media (max-width: 960px) {
+    .site-header, .filters-bar, .kpi-row, main, footer { padding-left: 20px; padding-right: 20px; }
+    .chart-grid.two { grid-template-columns: 1fr; }
+    .chart-grid { grid-template-columns: 1fr; }
+    .kpi-inner { grid-template-columns: repeat(2, 1fr); }
+    .site-header .header-inner { flex-direction: column; align-items: flex-start; }
+  }
+  @media (max-width: 600px) {
+    .kpi-inner { grid-template-columns: repeat(2, 1fr); }
+    .stat-pills { display: none; }
+  }
+</style>
+</head>
+<body>
+ 
+<!-- HEADER -->
+<header class="site-header">
+  <div class="header-inner">
+    <div class="header-left">
+      <div class="school-tag">Pingree School</div>
+      <h1 class="site-title">Faculty AI <em>Landscape</em> Survey</h1>
+      <div class="site-subtitle">
+        <span>Faculty survey responses</span>
+        <span class="dot"></span>
+        <span>Last Updated: May 2026 by Kayuri Patel</span>
+        <span class="dot"></span>
+        <span>12 questions, 45 respondents</span>
+ 
+      </div>
+    </div>
+    <div class="stat-pills">
+      <div class="stat-pill"><span class="num">45</span><span class="lbl">Responses</span></div>
+      <div class="stat-pill"><span class="num">5</span><span class="lbl">Role Groups</span></div>
+      <div class="stat-pill"><span class="num">12</span><span class="lbl">Questions</span></div>
+    </div>
+  </div>
+</header>
+ 
+<!-- FILTERS -->
+<div class="filters-bar">
+  <div class="filters-inner">
+    <span class="filter-label">Filter by</span>
+    <div class="filter-group">
+      <span class="filter-label">ROLE</span>
+      <button class="filter-btn active" data-filter="role" data-val="all">All</button>
+      <button class="filter-btn" data-filter="role" data-val="STEM">STEM</button>
+      <button class="filter-btn" data-filter="role" data-val="Humanities">Humanities</button>
+      <button class="filter-btn" data-filter="role" data-val="Arts">Arts</button>
+      <button class="filter-btn" data-filter="role" data-val="Support">Support</button>
+      <button class="filter-btn" data-filter="role" data-val="Admin">Admin</button>
+    </div>
+    <div class="filter-divider"></div>
+    <div class="filter-group">
+      <span class="filter-label">FAMILIARITY</span>
+      <button class="filter-btn active" data-filter="fam" data-val="all">All</button>
+      <button class="filter-btn" data-filter="fam" data-val="Highly Proficient">Highly Proficient</button>
+      <button class="filter-btn" data-filter="fam" data-val="Regular">Regular</button>
+      <button class="filter-btn" data-filter="fam" data-val="Occasional">Occasional</button>
+      <button class="filter-btn" data-filter="fam" data-val="Tried">Tried, Not Regular</button>
+      <button class="filter-btn" data-filter="fam" data-val="Never">Never Used</button>
+    </div>
+    <span class="showing-tag" id="showing-count">Showing 45 of 45 responses</span>
+  </div>
+</div>
+ 
+<!-- KPI ROW -->
+<div class="kpi-row">
+  <div class="kpi-inner">
+    <div class="kpi-card">
+      <div class="kpi-dash"></div>
+      <div class="kpi-val" id="kpi-reg">—</div>
+      <div class="kpi-label">use AI regularly or more</div>
+    </div>
+    <div class="kpi-card amber">
+      <div class="kpi-dash"></div>
+      <div class="kpi-val" id="kpi-changed">—</div>
+      <div class="kpi-label">changed assignment design because of AI</div>
+    </div>
+    <div class="kpi-card rose">
+      <div class="kpi-dash"></div>
+      <div class="kpi-val" id="kpi-inconsist">—</div>
+      <div class="kpi-label">say expectations vary significantly by teacher</div>
+    </div>
+    <div class="kpi-card slate">
+      <div class="kpi-dash"></div>
+      <div class="kpi-val" id="kpi-concern">—</div>
+      <div class="kpi-label">avg concern: students submitting AI work as their own (1–5)</div>
+    </div>
+  </div>
+</div>
+ 
+<!-- MAIN CONTENT -->
+<main>
+ 
+  <!-- Q1 + Q2: Role & Familiarity -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-q">Q1 – Q2</div>
+      <h2 class="section-title">Who Responded & AI Familiarity</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="chart-grid two">
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <div>
+            <div class="chart-card-title">Q1 · Role at Pingree</div>
+            <div class="chart-card-sub">Survey respondents by role group</div>
+          </div>
+          <div class="chart-toggle">
+            <button class="active" onclick="toggleChart('q1',this,'bar')">Bar</button>
+            <button onclick="toggleChart('q1',this,'pie')">Pie</button>
+            <button onclick="toggleChart('q1',this,'doughnut')">Donut</button>
+          </div>
+        </div>
+        <div class="chart-wrap"><canvas id="q1"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <div>
+            <div class="chart-card-title">Q2 · AI Familiarity</div>
+            <div class="chart-card-sub">How faculty describe their comfort level with AI tools</div>
+          </div>
+          <div class="chart-toggle">
+            <button class="active" onclick="toggleChart('q2',this,'bar')">Bar</button>
+            <button onclick="toggleChart('q2',this,'pie')">Pie</button>
+            <button onclick="toggleChart('q2',this,'doughnut')">Donut</button>
+            <button onclick="toggleChart('q2',this,'polarArea')">Polar</button>
+          </div>
+        </div>
+        <div class="chart-wrap"><canvas id="q2"></canvas></div>
+      </div>
+    </div>
+  </section>
+ 
+  <!-- Q3 + Q4: AI Use + Policy -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-q">Q3 – Q4</div>
+      <h2 class="section-title">How Faculty Use AI & Course Policies</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="chart-grid two">
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <div>
+            <div class="chart-card-title">Q3 · Faculty AI Uses</div>
+            <div class="chart-card-sub">Select-all: what faculty use AI for</div>
+          </div>
+          <div class="chart-toggle">
+            <button class="active" onclick="toggleChart('q3',this,'bar')">Bar</button>
+            <button onclick="toggleChart('q3',this,'horizontalBar')">H-Bar</button>
+          </div>
+        </div>
+        <div class="chart-wrap tall"><canvas id="q3"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <div>
+            <div class="chart-card-title">Q4 · Explicit AI Policy in Course</div>
+            <div class="chart-card-sub">Whether faculty have communicated an AI policy</div>
+          </div>
+          <div class="chart-toggle">
+            <button class="active" onclick="toggleChart('q4',this,'bar')">Bar</button>
+            <button onclick="toggleChart('q4',this,'pie')">Pie</button>
+            <button onclick="toggleChart('q4',this,'doughnut')">Donut</button>
+          </div>
+        </div>
+        <div class="chart-wrap"><canvas id="q4"></canvas></div>
+      </div>
+    </div>
+  </section>
+ 
+  <!-- Q5 + Q6: Permitted uses + Assignment changes -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-q">Q5 – Q6</div>
+      <h2 class="section-title">Permitted Student Uses & Assignment Changes</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="chart-grid two">
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <div>
+            <div class="chart-card-title">Q5 · What Students Are Allowed to Use AI For</div>
+            <div class="chart-card-sub">Select-all; when AI is permitted</div>
+          </div>
+          <div class="chart-toggle">
+            <button class="active" onclick="toggleChart('q5',this,'bar')">Bar</button>
+            <button onclick="toggleChart('q5',this,'horizontalBar')">H-Bar</button>
+          </div>
+        </div>
+        <div class="chart-wrap tall"><canvas id="q5"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <div>
+            <div class="chart-card-title">Q6 · Changed Assignment Design for AI?</div>
+            <div class="chart-card-sub">How faculty have adapted their assignments</div>
+          </div>
+          <div class="chart-toggle">
+            <button class="active" onclick="toggleChart('q6',this,'bar')">Bar</button>
+            <button onclick="toggleChart('q6',this,'pie')">Pie</button>
+            <button onclick="toggleChart('q6',this,'doughnut')">Donut</button>
+          </div>
+        </div>
+        <div class="chart-wrap"><canvas id="q6"></canvas></div>
+      </div>
+    </div>
+  </section>
+ 
+  <!-- Q7: Acceptability -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-q">Q7</div>
+      <h2 class="section-title">Student AI Use Acceptability — Six Scenarios</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="chart-card" style="margin-bottom: 24px;">
+      <div class="chart-card-header">
+        <div>
+          <div class="chart-card-title">Q7 · Acceptable / Depends / Not Acceptable — All Six Scenarios</div>
+          <div class="chart-card-sub">Stacked bar: each bar = one AI use scenario; colored by acceptability rating</div>
+        </div>
+        <div class="stacked-toggle">
+          <button class="active" id="q7main-stacked" onclick="switchQ7Main('stacked',this)">Stacked</button>
+          <button id="q7main-pct" onclick="switchQ7Main('percent',this)">% Segmented</button>
+          <button id="q7main-grouped" onclick="switchQ7Main('grouped',this)">Grouped</button>
+        </div>
+      </div>
+      <div class="chart-wrap tall"><canvas id="q7main"></canvas></div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-box" style="background:#1a7a4a"></div> Acceptable</div>
+        <div class="legend-item"><div class="legend-box" style="background:#d4a017"></div> Depends on the situation</div>
+        <div class="legend-item"><div class="legend-box" style="background:#c84b31"></div> Not Acceptable</div>
+      </div>
+    </div>
+    <div class="scenario-grid">
+      <!-- mini charts injected by JS -->
+    </div>
+  </section>
+ 
+  <!-- Q8: Consistency -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-q">Q8</div>
+      <h2 class="section-title">Consistency of AI Expectations Across Faculty</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="chart-grid two">
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <div>
+            <div class="chart-card-title">Q8 · How Consistent Are AI Expectations?</div>
+            <div class="chart-card-sub">Single-select response from faculty</div>
+          </div>
+          <div class="chart-toggle">
+            <button class="active" onclick="toggleChart('q8',this,'bar')">Bar</button>
+            <button onclick="toggleChart('q8',this,'pie')">Pie</button>
+            <button onclick="toggleChart('q8',this,'doughnut')">Donut</button>
+            <button onclick="toggleChart('q8',this,'polarArea')">Polar</button>
+          </div>
+        </div>
+        <div class="chart-wrap"><canvas id="q8"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <div>
+            <div class="chart-card-title">Q8 · Consistency Perception by Role</div>
+            <div class="chart-card-sub">% of each role group rating consistency as Very/Somewhat/Not/No Idea</div>
+          </div>
+          <div class="stacked-toggle">
+            <button class="active" id="q8role-pct" onclick="switchQ8Role('percent',this)">% Segmented</button>
+            <button id="q8role-stacked" onclick="switchQ8Role('stacked',this)">Count Stacked</button>
+            <button id="q8role-grouped" onclick="switchQ8Role('grouped',this)">Grouped</button>
+          </div>
+        </div>
+        <div class="chart-wrap"><canvas id="q8role"></canvas></div>
+      </div>
+    </div>
+  </section>
+ 
+  <!-- Q9: Concerns -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-q">Q9</div>
+      <h2 class="section-title">Faculty Concerns About AI (Scale 1–5)</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="chart-grid" style="grid-template-columns: 1fr;">
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <div>
+            <div class="chart-card-title">Q9 · Average Concern Level — Eight Topics</div>
+            <div class="chart-card-sub">1 = not concerned · 5 = very concerned; error bars represent ±1 standard deviation</div>
+          </div>
+          <div class="chart-toggle">
+            <button class="active" onclick="toggleChart('q9avg',this,'bar')">Bar</button>
+            <button onclick="toggleChart('q9avg',this,'radar')">Radar</button>
+            <button onclick="toggleChart('q9avg',this,'horizontalBar')">H-Bar</button>
+          </div>
+        </div>
+        <div class="chart-wrap tall"><canvas id="q9avg"></canvas></div>
+      </div>
+    </div>
+    <div style="height:24px"></div>
+    <div class="chart-card">
+      <div class="chart-card-header">
+        <div>
+          <div class="chart-card-title">Q9 · Concern Distribution — Full Count</div>
+          <div class="chart-card-sub">Number of faculty choosing each rating (1–5) per concern topic</div>
+        </div>
+        <div class="stacked-toggle">
+          <button class="active" id="q9dist-stacked" onclick="switchQ9Dist('stacked',this)">Stacked</button>
+          <button id="q9dist-pct" onclick="switchQ9Dist('percent',this)">% Segmented</button>
+          <button id="q9dist-grouped" onclick="switchQ9Dist('grouped',this)">Grouped</button>
+        </div>
+      </div>
+      <div class="chart-wrap xtall"><canvas id="q9dist"></canvas></div>
+    </div>
+    <div style="height:24px"></div>
+    <div class="chart-card">
+      <div class="chart-card-header">
+        <div>
+          <div class="chart-card-title">Q9 · Concerns by Role Group (Radar)</div>
+          <div class="chart-card-sub">Avg concern level across eight topics, split by role</div>
+        </div>
+        <div class="chart-toggle">
+          <button class="active" onclick="toggleChart('q9radar',this,'radar')">Radar</button>
+          <button onclick="toggleChart('q9radar',this,'line')">Line</button>
+        </div>
+      </div>
+      <div class="chart-wrap tall"><canvas id="q9radar"></canvas></div>
+    </div>
+  </section>
+ 
+  <!-- Q10 + Q11: Policy + PD -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-q">Q10 – Q11</div>
+      <h2 class="section-title">Policy Priorities & Professional Development Needs</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="chart-grid two">
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <div>
+            <div class="chart-card-title">Q10 · What Should School-Wide Policy Address?</div>
+            <div class="chart-card-sub">Select up to 3; most requested policy areas</div>
+          </div>
+          <div class="chart-toggle">
+            <button class="active" onclick="toggleChart('q10',this,'bar')">Bar</button>
+            <button onclick="toggleChart('q10',this,'horizontalBar')">H-Bar</button>
+          </div>
+        </div>
+        <div class="chart-wrap tall"><canvas id="q10"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <div>
+            <div class="chart-card-title">Q11 · Useful Professional Development</div>
+            <div class="chart-card-sub">Select-all; what PD would actually help faculty</div>
+          </div>
+          <div class="chart-toggle">
+            <button class="active" onclick="toggleChart('q11',this,'bar')">Bar</button>
+            <button onclick="toggleChart('q11',this,'horizontalBar')">H-Bar</button>
+          </div>
+        </div>
+        <div class="chart-wrap tall"><canvas id="q11"></canvas></div>
+      </div>
+    </div>
+  </section>
+ 
+  <!-- Q12: Open Responses -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-q">Q12</div>
+      <h2 class="section-title">Additional Faculty Thoughts</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="quotes-grid" id="quotes-grid"></div>
+  </section>
+ 
+</main>
+ 
+<footer>
+  Pingree School Faculty AI Survey · Dashboard built May 2026 · 45 faculty & staff respondents
+</footer>
+ 
+<script>
+// ============================================================
+// RAW DATA
+// ============================================================
+const RAW = [
+  {role:"STEM",fam:"Regular",q4:"Yes — communicated",q6:"Yes, significantly",q8:"Somewhat consistent",q9:[3,5,5,4,3,2,2,4],q3:["Planning lessons","Admin tasks","Personal"],q5:["Brainstorming","Formatting","Summaries"],q10:["Clear definitions","Attribution"],q11:["Assignment design strategies"]},
+  {role:"Arts",fam:"Never",q4:"N/A",q6:"N/A",q8:"No idea",q9:[3,4,5,5,5,2,4,5],q3:[],q5:[],q10:["Clear definitions","Attribution","Student privacy"],q11:["Hands-on exploration","Assignment design strategies"]},
+  {role:"STEM",fam:"Regular",q4:"Yes — communicated",q6:"Not much",q8:"Not consistent",q9:[3,4,5,2,3,4,2,3],q3:["Planning lessons","Drafting prompts/rubrics","Admin tasks"],q5:["Brainstorming","Explaining concepts"],q10:["Consistent expectations","Assignment design","PD for faculty","Detection tools"],q11:["Hands-on exploration","Assignment design strategies"]},
+  {role:"Humanities",fam:"Occasional",q4:"Yes — communicated",q6:"Yes, somewhat",q8:"Somewhat consistent",q9:[5,5,5,3,3,4,3,5],q3:["Planning lessons","Drafting prompts/rubrics","Creating bots"],q5:["Brainstorming","Explaining concepts"],q10:["Clear definitions","Student privacy","PD for faculty"],q11:["Assignment design strategies"]},
+  {role:"STEM",fam:"Occasional",q4:"Yes — communicated",q6:"Not much",q8:"Not consistent",q9:[5,3,4,2,4,4,4,2],q3:["Planning lessons","Drafting prompts/rubrics"],q5:["Brainstorming","Explaining concepts"],q10:["Clear definitions","Student privacy","PD for faculty","Detection tools"],q11:["Hands-on exploration","Assignment design strategies","Ethics/equity discussion"]},
+  {role:"Admin",fam:"Tried",q4:"N/A",q6:"N/A",q8:"No idea",q9:[2,3,3,3,4,4,4,3],q3:[],q5:[],q10:["Clear definitions","Consistent expectations"],q11:["Hands-on exploration"]},
+  {role:"Admin",fam:"Tried",q4:"N/A",q6:"N/A",q8:"No idea",q9:[2,3,3,2,3,2,2,3],q3:[],q5:[],q10:["Clear definitions","Consistent expectations","Attribution","Assignment design","Student privacy","PD for faculty","Detection tools"],q11:["Ethics/equity discussion"]},
+  {role:"Arts",fam:"Regular",q4:"Varies by assignment",q6:"Yes, somewhat",q8:"Not consistent",q9:[3,5,5,4,5,4,3,5],q3:["Planning lessons","Drafting prompts/rubrics","Personal"],q5:["Formatting"],q10:["Attribution","Assignment design","PD for faculty"],q11:["Assignment design strategies","Attribution/integrity guidance"]},
+  {role:"Humanities",fam:"Tried",q4:"Yes — communicated",q6:"Yes, significantly",q8:"Not consistent",q9:[3,4,5,4,4,4,3,4],q3:["Drafting prompts/rubrics","Personal"],q5:["Explaining concepts"],q10:["Attribution","Assignment design","Student privacy","PD for faculty","Detection tools"],q11:["Hands-on exploration","Assignment design strategies","Attribution/integrity guidance","Ethics/equity discussion"]},
+  {role:"Admin",fam:"Tried",q4:"N/A",q6:"N/A",q8:"No idea",q9:[4,5,5,5,4,4,3,4],q3:["Admin tasks","Personal"],q5:[],q10:["Clear definitions","Consistent expectations","Attribution"],q11:["Hands-on exploration"]},
+  {role:"Admin",fam:"Tried",q4:"N/A",q6:"N/A",q8:"Somewhat consistent",q9:[5,5,4,4,5,3,4,5],q3:[],q5:[],q10:["Clear definitions","Attribution","Assignment design","PD for faculty"],q11:["Attribution/integrity guidance","Ethics/equity discussion"]},
+  {role:"STEM",fam:"Regular",q4:"Yes — communicated",q6:"Not much",q8:"No idea",q9:[1,4,5,5,3,4,5,5],q3:["Planning lessons","Drafting prompts/rubrics"],q5:["Brainstorming","Editing own writing","Explaining concepts","Formatting"],q10:["Clear definitions","Consistent expectations","PD for faculty"],q11:["Hands-on exploration","Assignment design strategies","Attribution/integrity guidance"]},
+  {role:"Humanities",fam:"Occasional",q4:"Yes — communicated",q6:"Yes, significantly",q8:"Not consistent",q9:[2,5,5,5,5,5,4,4],q3:["Drafting prompts/rubrics","Admin tasks","Personal"],q5:["Explaining concepts"],q10:["Clear definitions","Consistent expectations","Detection tools"],q11:["I feel prepared"]},
+  {role:"STEM",fam:"Occasional",q4:"No — not yet",q6:"No",q8:"Not consistent",q9:[1,5,5,4,4,1,2,1],q3:["Admin tasks","Personal"],q5:["Brainstorming"],q10:["Clear definitions","Assignment design","Detection tools"],q11:["Hands-on exploration","Assignment design strategies","Attribution/integrity guidance"]},
+  {role:"Arts",fam:"Regular",q4:"Yes — communicated",q6:"Yes, significantly",q8:"Not consistent",q9:[5,4,5,4,3,3,3,5],q3:["Planning lessons","Drafting prompts/rubrics","Admin tasks"],q5:[],q10:["Assignment design","Student privacy"],q11:["Assignment design strategies","Ethics/equity discussion"]},
+  {role:"Humanities",fam:"Tried",q4:"Varies by assignment",q6:"Yes, somewhat",q8:"Somewhat consistent",q9:[1,5,5,4,5,4,4,5],q3:["Creating exercises"],q5:["Brainstorming","Explaining concepts","Image creation"],q10:["Clear definitions","Consistent expectations","Attribution","Assignment design","PD for faculty","Detection tools"],q11:["Hands-on exploration","Assignment design strategies","Ethics/equity discussion"]},
+  {role:"Support",fam:"Highly Proficient",q4:"Varies by assignment",q6:"Yes, significantly",q8:"Not consistent",q9:[4,5,5,5,5,4,5,5],q3:["Planning lessons","Drafting prompts/rubrics","Admin tasks","Personal"],q5:["Brainstorming","Explaining concepts","Formatting"],q10:["Consistent expectations","Attribution","Student privacy","PD for faculty"],q11:["Assignment design strategies","Attribution/integrity guidance","Ethics/equity discussion"]},
+  {role:"Humanities",fam:"Regular",q4:"Yes — communicated",q6:"Yes, somewhat",q8:"Somewhat consistent",q9:[5,5,5,3,3,4,5,5],q3:["Admin tasks","Personal","Crafting answers"],q5:["Mostly not permitted"],q10:["Clear definitions","Consistent expectations","Attribution","Assignment design","Student privacy"],q11:["I feel prepared"]},
+  {role:"Admin",fam:"Occasional",q4:"N/A",q6:"N/A",q8:"No idea",q9:[5,5,5,4,5,5,5,5],q3:["Admin tasks","Personal"],q5:[],q10:["Clear definitions","Consistent expectations","Attribution","Assignment design","Student privacy","PD for faculty","Detection tools"],q11:["Hands-on exploration","Assignment design strategies","Attribution/integrity guidance","Ethics/equity discussion"]},
+  {role:"Humanities",fam:"Regular",q4:"Yes — communicated",q6:"Yes, somewhat",q8:"Somewhat consistent",q9:[3,4,5,3,4,2,3,3],q3:["Admin tasks","Personal"],q5:["Brainstorming","Editing own writing","Research"],q10:["Attribution","Assignment design","PD for faculty"],q11:["Hands-on exploration","Assignment design strategies"]},
+  {role:"Support",fam:"Tried",q4:"No — not yet",q6:"No",q8:"Somewhat consistent",q9:[5,5,5,4,4,5,4,4],q3:["Planning lessons","Personal"],q5:[],q10:["Clear definitions","Student privacy","Detection tools"],q11:["Hands-on exploration","Attribution/integrity guidance","Ethics/equity discussion"]},
+  {role:"Humanities",fam:"Tried",q4:"Yes — communicated",q6:"Yes, significantly",q8:"Very consistent",q9:[5,5,5,4,5,4,4,5],q3:["Planning lessons"],q5:["Explaining concepts"],q10:["Clear definitions","Attribution","Assignment design"],q11:["Assignment design strategies","Attribution/integrity guidance"]},
+  {role:"Humanities",fam:"Tried",q4:"Yes — communicated",q6:"Yes, significantly",q8:"Not consistent",q9:[5,5,5,5,5,5,5,5],q3:[],q5:[],q10:["Clear definitions","Consistent expectations","Detection tools"],q11:["Attribution/integrity guidance"]},
+  {role:"Humanities",fam:"Occasional",q4:"Varies by assignment",q6:"Yes, somewhat",q8:"Not consistent",q9:[3,4,5,4,5,4,3,5],q3:["Planning lessons","Drafting prompts/rubrics","Personal"],q5:["Brainstorming","Explaining concepts"],q10:["Clear definitions","Attribution","Assignment design","Student privacy","PD for faculty"],q11:["Hands-on exploration","Assignment design strategies","Attribution/integrity guidance"]},
+  {role:"Humanities",fam:"Occasional",q4:"Yes — communicated",q6:"Yes, significantly",q8:"Not consistent",q9:[2,5,5,3,3,4,4,3],q3:["Planning lessons"],q5:["Explaining concepts"],q10:["PD for faculty","Consistency within departments"],q11:["Hands-on exploration","Assignment design strategies","Attribution/integrity guidance"]},
+  {role:"Admin",fam:"Tried",q4:"No — not yet",q6:"No",q8:"No idea",q9:[4,5,5,3,5,4,4,4],q3:["Planning lessons","Admin tasks","Personal"],q5:[],q10:["Clear definitions","Attribution","PD for faculty","Detection tools"],q11:["Hands-on exploration","Assignment design strategies","Attribution/integrity guidance"]},
+  {role:"Humanities",fam:"Occasional",q4:"Yes — communicated",q6:"Yes, somewhat",q8:"Not consistent",q9:[2,4,5,4,4,4,4,4],q3:["Planning lessons","Drafting prompts/rubrics","Personal"],q5:["Formatting"],q10:["Attribution","Detection tools"],q11:["Hands-on exploration","Assignment design strategies"]},
+  {role:"Humanities",fam:"Tried",q4:"Yes — communicated",q6:"Yes, somewhat",q8:"Not consistent",q9:[4,5,5,5,5,5,5,4],q3:[],q5:[],q10:["Clear definitions","Assignment design","Detection tools"],q11:["Assignment design strategies","Attribution/integrity guidance"]},
+  {role:"Humanities",fam:"Occasional",q4:"Varies by assignment",q6:"Yes, somewhat",q8:"Not consistent",q9:[3,4,5,4,5,4,3,5],q3:["Drafting prompts/rubrics","Personal"],q5:["Brainstorming","Editing own writing","Explaining concepts"],q10:["Clear definitions","Attribution","Assignment design","Student privacy","PD for faculty"],q11:["Hands-on exploration","Assignment design strategies","Attribution/integrity guidance"]},
+  {role:"STEM",fam:"Occasional",q4:"Yes — communicated",q6:"Yes, somewhat",q8:"Somewhat consistent",q9:[3,5,5,3,5,5,5,5],q3:["Planning lessons","Drafting prompts/rubrics","Personal"],q5:["Formatting"],q10:["Clear definitions","Attribution","Assignment design","Student privacy"],q11:["Hands-on exploration","Assignment design strategies"]},
+  {role:"STEM",fam:"Regular",q4:"Varies by assignment",q6:"Not much",q8:"Not consistent",q9:[3,4,5,2,5,3,4,4],q3:["Drafting prompts/rubrics","Admin tasks","Narrative feedback"],q5:["Editing own writing","Explaining concepts","Formatting","Data cleaning"],q10:["Clear definitions","Attribution","Assignment design","Student privacy"],q11:["Assignment design strategies","Attribution/integrity guidance"]},
+  {role:"Support",fam:"Regular",q4:"Informal",q6:"N/A",q8:"Not consistent",q9:[5,5,5,3,4,4,4,5],q3:["Admin tasks","Personal","Presentations"],q5:[],q10:["Clear definitions","Attribution","Assignment design","Student privacy","PD for faculty","Detection tools"],q11:["Hands-on exploration","Assignment design strategies","Attribution/integrity guidance","Ethics/equity discussion"]},
+  {role:"STEM",fam:"Highly Proficient",q4:"Varies by assignment",q6:"Yes, significantly",q8:"Not consistent",q9:[4,5,5,4,4,3,3,4],q3:["Planning lessons","Drafting prompts/rubrics","Feedback","Personal","Python coding"],q5:["Brainstorming","Formatting","Python"],q10:["Clear definitions","Assignment design","PD for faculty"],q11:["Hands-on exploration","Assignment design strategies","Ethics/equity discussion"]},
+  {role:"STEM",fam:"Regular",q4:"Yes — communicated",q6:"Yes, somewhat",q8:"Somewhat consistent",q9:[1,4,3,2,2,2,4,3],q3:["Planning lessons","Drafting prompts/rubrics","Personal"],q5:["Brainstorming","Explaining concepts"],q10:["Clear definitions","Consistent expectations","PD for faculty"],q11:["Hands-on exploration","Assignment design strategies"]},
+  {role:"Humanities",fam:"Regular",q4:"Varies by assignment",q6:"Yes, somewhat",q8:"Not consistent",q9:[4,5,5,2,5,4,4,3],q3:["Planning lessons","Drafting prompts/rubrics","Admin tasks","Personal"],q5:["Brainstorming","Explaining concepts"],q10:["Clear definitions","Consistent expectations","Attribution","Student privacy","PD for faculty"],q11:["Hands-on exploration","Assignment design strategies"]},
+  {role:"Humanities",fam:"Tried",q4:"Yes — communicated",q6:"Yes, significantly",q8:"Not consistent",q9:[3,5,5,4,5,4,3,4],q3:["Personal"],q5:["Image/audio/video creation"],q10:["Attribution","Assignment design","Detection tools"],q11:["Hands-on exploration","Ethics/equity discussion"]},
+  {role:"STEM",fam:"Tried",q4:"Yes — communicated",q6:"Yes, somewhat",q8:"Not consistent",q9:[4,5,5,4,4,5,5,3],q3:["Planning lessons","Making practice questions"],q5:["Explaining concepts"],q10:["Clear definitions","Assignment design","PD for faculty"],q11:["Assignment design strategies","Ethics/equity discussion"]},
+  {role:"Admin",fam:"Highly Proficient",q4:"Informal",q6:"Yes, somewhat",q8:"No idea",q9:[5,4,5,5,2,5,5,4],q3:["Planning lessons","Admin tasks","Personal"],q5:["Brainstorming","Drafting text","Formatting"],q10:["Clear definitions","Assignment design","Student privacy","PD for faculty"],q11:["Hands-on exploration","Assignment design strategies","Attribution/integrity guidance","Ethics/equity discussion"]},
+  {role:"Humanities",fam:"Tried",q4:"Yes — communicated",q6:"Yes, significantly",q8:"Somewhat consistent",q9:[3,5,5,2,4,3,3,4],q3:[],q5:[],q10:["Clear definitions","Attribution"],q11:["Hands-on exploration","Assignment design strategies","Attribution/integrity guidance"]},
+  {role:"Admin",fam:"Regular",q4:"N/A",q6:"N/A",q8:"No idea",q9:[5,5,5,5,5,5,5,5],q3:["Drafting prompts/rubrics","Admin tasks","Personal"],q5:[],q10:["Detection tools"],q11:[]},
+  {role:"Humanities",fam:"Occasional",q4:"Informal",q6:"Not much",q8:"No idea",q9:[4,4,5,2,5,4,3,2],q3:["Planning lessons"],q5:["Brainstorming","Explaining concepts","Using as tutor"],q10:["Attribution","Assignment design","PD for faculty","Detection tools"],q11:["Attribution/integrity guidance","Ethics/equity discussion"]},
+  {role:"Admin",fam:"Occasional",q4:"Yes — communicated",q6:"No",q8:"No idea",q9:[5,4,5,4,5,4,4,5],q3:["Admin tasks","I don't use AI to write"],q5:["Brainstorming","Editing own writing","Formatting"],q10:["Clear definitions","Attribution","Assignment design","Student privacy","PD for faculty","Detection tools"],q11:["Hands-on exploration","Assignment design strategies","Attribution/integrity guidance","Ethics/equity discussion"]},
+  {role:"Arts",fam:"Occasional",q4:"Varies by assignment",q6:"Not much",q8:"Not consistent",q9:[5,4,5,3,4,3,3,5],q3:["Personal"],q5:[],q10:["Clear definitions","Attribution","Student privacy"],q11:["Attribution/integrity guidance","Ethics/equity discussion"]},
+  {role:"STEM",fam:"Regular",q4:"Informal",q6:"Yes, significantly",q8:"Not consistent",q9:[1,4,4,1,4,5,5,4],q3:["Planning lessons","Drafting prompts/rubrics","Feedback","Grading","Admin tasks","Personal"],q5:["Explaining concepts"],q10:["Clear definitions","Consistent expectations","Assignment design"],q11:["Hands-on exploration","Assignment design strategies","Attribution/integrity guidance"]},
+  {role:"Admin",fam:"Tried",q4:"N/A",q6:"N/A",q8:"No idea",q9:[3,3,3,2,3,2,2,3],q3:["Admin tasks"],q5:[],q10:["Consistent expectations"],q11:["Ethics/equity discussion"]}
+];
+ 
+// Q7 acceptability data
+const Q7_SCENARIOS = [
+  {key:"brainstorm", label:"Brainstorm ideas", sub:"Using AI before writing"},
+  {key:"explain",   label:"Explain a concept", sub:"Asking AI to teach material"},
+  {key:"outline",   label:"Outline an essay",  sub:"AI outlines, student writes"},
+  {key:"wording",   label:"Improve wording",   sub:"AI edits student paragraph"},
+  {key:"draft",     label:"Submit AI draft",   sub:"AI wrote it, student edited"},
+  {key:"test",      label:"AI on a test/exam", sub:"Using AI during a test"}
+];
+const Q7_RAW = [
+  ["Acceptable","Acceptable","Not Acceptable","Depends","Not Acceptable","Not Acceptable"],
+  ["Acceptable","Depends","Not Acceptable","Not Acceptable","Not Acceptable","Not Acceptable"],
+  ["Depends","Acceptable","Depends","Not Acceptable","Not Acceptable","Not Acceptable"],
+  ["Depends","Acceptable","Not Acceptable","Not Acceptable","Not Acceptable","Not Acceptable"],
+  ["Acceptable","Acceptable","Not Acceptable","Not Acceptable","Not Acceptable","Not Acceptable"],
+  ["Depends","Not Acceptable","Not Acceptable","Not Acceptable","Not Acceptable","Not Acceptable"],
+  ["Depends","Depends","Not Acceptable","Not Acceptable","Not Acceptable","Not Acceptable"],
+  ["Not Acceptable","Depends","Not Acceptable","Depends","Not Acceptable","Not Acceptable"],
+  ["Not Acceptable","Depends","Not Acceptable","Not Acceptable","Not Acceptable","Not Acceptable"],
+  ["Depends","Not Acceptable","Not Acceptable","Not Acceptable","Not Acceptable","Not Acceptable"],
+  ["Depends","Depends","Not Acceptable","Not Acceptable","Not Acceptable","Not Acceptable"],
+  ["Depends","Acceptable","Depends","Depends","Depends","Depends"],
+  ["Acceptable","Acceptable","Depends","Depends","Depends","Not Acceptable"],
+  ["Not Acceptable","Depends","Not Acceptable","Not Acceptable","Not Acceptable","Not Acceptable"],
+  ["Depends","Acceptable","Not Acceptable","Depends","Depends","Not Acceptable"],
+  ["Acceptable","Acceptable","Not Acceptable","Depends","Not Acceptable","Not Acceptable"],
+  ["Not Acceptable","Depends","Not Acceptable","Depends","Not Acceptable","Not Acceptable"],
+  ["Acceptable","Acceptable","Depends","Depends","Not Acceptable","Not Acceptable"],
+  ["Depends","Depends","Not Acceptable","Not Acceptable","Not Acceptable","Not Acceptable"],
+  ["Not Acceptable","Depends","Not Acceptable","Not Acceptable","Not Acceptable","Not Acceptable"],
+  ["Acceptable","Acceptable","Not Acceptable","Acceptable","Not Acceptable","Not Acceptable"],
+  ["Acceptable","Acceptable","Not Acceptable","Depends","Not Acceptable","Depends"],
+  ["Not Acceptable","Depends","Not Acceptable","Depends","Not Acceptable","Not Acceptable"],
+  ["Not Acceptable","Depends","Not Acceptable","Not Acceptable","Not Acceptable","Not Acceptable"],
+  ["Not Acceptable","Depends","Not Acceptable","Not Acceptable","Not Acceptable","Not Acceptable"],
+  ["Depends","Acceptable","Depends","Depends","Not Acceptable","Not Acceptable"],
+  ["Depends","Acceptable","Depends","Depends","Depends","Depends"],
+  ["Acceptable","Depends","Not Acceptable","Depends","Not Acceptable","Not Acceptable"],
+  ["Depends","Depends","Not Acceptable","Depends","Depends","Depends"],
+  ["Not Acceptable","Depends","Not Acceptable","Not Acceptable","Not Acceptable","Not Acceptable"],
+  ["Depends","Acceptable","Depends","Depends","Not Acceptable","Not Acceptable"],
+  ["Depends","Acceptable","Not Acceptable","Acceptable","Not Acceptable","Depends"],
+  ["Depends","Depends","Depends","Depends","Not Acceptable","Depends"],
+  ["Depends","Acceptable","Not Acceptable","Not Acceptable","Not Acceptable","Not Acceptable"],
+  ["Acceptable","Acceptable","Not Acceptable","Not Acceptable","Not Acceptable","Not Acceptable"],
+  ["Depends","Acceptable","Depends","Depends","Depends","Depends"],
+  ["Acceptable","Acceptable","Not Acceptable","Depends","Depends","Not Acceptable"],
+  ["Not Acceptable","Depends","Not Acceptable","Not Acceptable","Not Acceptable","Not Acceptable"],
+  ["Depends","Acceptable","Not Acceptable","Not Acceptable","Not Acceptable","Not Acceptable"],
+  ["Depends","Acceptable","Depends","Depends","Depends","Depends"],
+  ["Depends","Acceptable","Not Acceptable","Depends","Not Acceptable","Not Acceptable"],
+  ["Acceptable","Depends","Depends","Depends","Depends","Depends"],
+  ["Depends","Acceptable","Not Acceptable","Depends","Not Acceptable","Not Acceptable"],
+  ["Depends","Depends","Not Acceptable","Not Acceptable","Not Acceptable","Not Acceptable"],
+  ["Depends","Depends","Depends","Depends","Depends","Depends"]
+];
+ 
+// Open responses Q12
+const Q12_QUOTES = [
+  {role:"STEM", text:"My paper tests made it very clear that many students are using AI to complete the majority of their projects, and not retaining the information it generates. A test that should have been relatively easy had an average grade of 70."},
+  {role:"Humanities", text:"If AI can do it, it's no longer a question that encourages learning. I want all of my questions to encourage my students to be BETTER than the AI options available — that is what will serve them in the long term."},
+  {role:"Humanities", text:"The relationship between AI, students, and teachers needs to not be punitive. It's currently an impossible task to understand who is using AI and how to effectively prevent or penalize students who use it."},
+  {role:"Humanities", text:"I also think there should be a more streamlined process for Academic Honesty violations regarding AI. Part of the reason faculty may not report is because it requires so much effort from the student, faculty, advisor, and department chair."},
+  {role:"Admin (College Counseling)", text:"It would be great to have forums where faculty/staff could discuss what they're seeing in classes, what their concerns are, and how they're using AI. This feels like a conversation we haven't had the time to have yet."},
+  {role:"Arts", text:"The more I engage with AI, the more I think we need to be emphasizing process over product and find ways to rework our rubrics to emphasize those elements."},
+  {role:"STEM", text:"AI is the future. We all need to incorporate it into the lessons we teach and teach students how and when to use it."},
+  {role:"STEM", text:"Having a few people who have monitoring, tracking, and equity issues around the use of AI as part of their job description would be helpful to the community."},
+  {role:"Humanities", text:"Why not an H block or a tech-specific class to learn more about AI's functionality, possibilities, and risks? Evidence of it being productive and connected to big-picture learning goals in humanities has been hard to come by."},
+  {role:"Admin", text:"I love to learn some tips about how people are using AI for organization tasks and the best tools they find helpful. The AI session we had about course planning was really helpful."},
+  {role:"STEM", text:"Some best practice guidance on teaching AI use through classwork and assessment could be very helpful — similar to how we strive for cross-curricular alignment on analytical writing skills."}
+];
+ 
+// ============================================================
+// FILTER STATE
+// ============================================================
+let activeRole = "all";
+let activeFam = "all";
+let chartInstances = {};
+ 
+function getFiltered() {
+  return RAW.filter(r => {
+    const roleMatch = activeRole === "all" || r.role === activeRole;
+    const famMap = {
+      "Highly Proficient": "Highly Proficient",
+      "Regular": "Regular",
+      "Occasional": "Occasional",
+      "Tried": "Tried",
+      "Never": "Never"
+    };
+    const famMapped = {
+      "Highly Proficient": r.fam === "Highly Proficient",
+      "Regular": r.fam === "Regular",
+      "Occasional": r.fam === "Occasional",
+      "Tried": r.fam === "Tried",
+      "Never": r.fam === "Never"
+    };
+    const famMatch = activeFam === "all" || famMapped[activeFam];
+    return roleMatch && famMatch;
+  });
+}
+ 
+// ============================================================
+// CHART COLORS
+// ============================================================
+const PALETTE = [
+  '#c84b31','#2563a8','#1a7a4a','#d4a017','#8b5cf6','#e07b39','#0891b2','#be123c','#047857','#7c3aed'
+];
+const CONCERN_COLORS = ['#1','#2','#3','#4','#5'].map((_,i) => `hsl(${200 + i*30}, 65%, ${55-i*5}%)`);
+ 
+const CHART_DEFAULTS = {
+  color: '#b8cfe0',
+  font: { family: 'DM Sans' }
+};
+ 
+function baseOptions(showLegend=false) {
+  return {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: showLegend, labels: { color: '#3d3d5c', font: { family: 'DM Sans', size: 11 }, boxWidth: 12 } },
+      tooltip: {
+        backgroundColor: '#1a1a2e',
+        titleColor: '#ffffff',
+        bodyColor: '#b0aec8',
+        borderColor: '#d0cbbf',
+        borderWidth: 1,
+        padding: 10,
+        titleFont: { family: 'DM Sans', weight: '600' },
+        bodyFont: { family: 'DM Sans', size: 12 }
+      }
+    },
+    scales: {
+      x: { ticks: { color: '#3d3d5c', font: { family: 'DM Sans', size: 11 } }, grid: { color: 'rgba(26,26,46,0.06)' } },
+      y: { ticks: { color: '#3d3d5c', font: { family: 'DM Sans', size: 11 } }, grid: { color: 'rgba(26,26,46,0.06)' } }
+    }
+  };
+}
+ 
+function makeBar(canvasId, labels, datasets, opts={}) {
+  const ctx = document.getElementById(canvasId);
+  if (!ctx) return;
+  if (chartInstances[canvasId]) { chartInstances[canvasId].destroy(); }
+  const horizontal = opts.horizontal || false;
+  const o = baseOptions(opts.legend || false);
+  if (horizontal) {
+    o.indexAxis = 'y';
+  }
+  if (opts.stacked) {
+    if (o.scales.x) o.scales.x.stacked = true;
+    if (o.scales.y) o.scales.y.stacked = true;
+  }
+  if (opts.yMax) { o.scales.y.max = opts.yMax; }
+  chartInstances[canvasId] = new Chart(ctx, { type: 'bar', data: { labels, datasets }, options: o });
+}
+ 
+function makePie(canvasId, labels, data, type='pie') {
+  const ctx = document.getElementById(canvasId);
+  if (!ctx) return;
+  if (chartInstances[canvasId]) { chartInstances[canvasId].destroy(); }
+  const o = { responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: true, position: 'right', labels: { color: '#3d3d5c', font: { family: 'DM Sans', size: 11 }, boxWidth: 12 } },
+      tooltip: { backgroundColor: '#1a1a2e', titleColor: '#ffffff', bodyColor: '#b0aec8', borderColor: '#d0cbbf', borderWidth: 1, padding: 10, titleFont: { family:'DM Sans', weight:'600' }, bodyFont: { family:'DM Sans', size:12 } }
+    }
+  };
+  chartInstances[canvasId] = new Chart(ctx, { type, data: { labels, datasets: [{ data, backgroundColor: PALETTE.slice(0, data.length), borderColor: '#ffffff', borderWidth: 2 }] }, options: o });
+}
+ 
+function makeRadar(canvasId, labels, datasets) {
+  const ctx = document.getElementById(canvasId);
+  if (!ctx) return;
+  if (chartInstances[canvasId]) { chartInstances[canvasId].destroy(); }
+  chartInstances[canvasId] = new Chart(ctx, {
+    type: 'radar',
+    data: { labels, datasets },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: { r: { min: 0, max: 5, ticks: { stepSize: 1, color: '#3d3d5c', font: { family: 'DM Sans', size: 10 }, backdropColor: 'transparent' }, grid: { color: 'rgba(26,26,46,0.1)' }, pointLabels: { color: '#1a1a2e', font: { family: 'DM Sans', size: 10 } } } },
+      plugins: { legend: { display: true, labels: { color: '#3d3d5c', font: { family: 'DM Sans', size: 11 }, boxWidth: 12 } }, tooltip: { backgroundColor: '#1a1a2e', titleColor: '#ffffff', bodyColor: '#b0aec8', padding: 10, titleFont: { family:'DM Sans', weight:'600' }, bodyFont: { family:'DM Sans', size:12 } } }
+    }
+  });
+}
+ 
+// ============================================================
+// DATA COMPUTATION HELPERS
+// ============================================================
+function count(arr, key) {
+  const c = {};
+  arr.forEach(r => { const v = r[key]; c[v] = (c[v]||0)+1; });
+  return c;
+}
+ 
+function countMulti(arr, key) {
+  const c = {};
+  arr.forEach(r => { (r[key]||[]).forEach(v => { c[v] = (c[v]||0)+1; }); });
+  return c;
+}
+ 
+function sortedEntries(obj) {
+  return Object.entries(obj).sort((a,b)=>b[1]-a[1]);
+}
+ 
+function avg(arr) { return arr.length ? arr.reduce((a,b)=>a+b,0)/arr.length : 0; }
+function std(arr) {
+  const m = avg(arr);
+  return Math.sqrt(arr.reduce((s,v)=>s+(v-m)**2,0)/arr.length);
+}
+ 
+// ============================================================
+// KPI UPDATE
+// ============================================================
+function updateKPIs(data) {
+   const n = data.length || 1;
+  const reg = data.filter(r => r.fam === "Regular" || r.fam === "Highly Proficient").length;
+  document.getElementById('kpi-reg').textContent = Math.round(reg/n*100)+'%';
+ 
+  const changed = data.filter(r => r.q6 === "Yes, significantly" || r.q6 === "Yes, somewhat").length;
+  document.getElementById('kpi-changed').textContent = Math.round(changed/n*100)+'%';
+ 
+  const inconsist = data.filter(r => r.q8 === "Not consistent").length;
+  document.getElementById('kpi-inconsist').textContent = Math.round(inconsist/n*100)+'%';
+ 
+  const scores = data.map(r => r.q9[1]).filter(v=>v>0);
+  const a = avg(scores);
+  document.getElementById('kpi-concern').textContent = a.toFixed(1);
+ 
+  document.getElementById('showing-count').textContent = `Showing ${n} of ${RAW.length} responses`;
+}
+ 
+// ============================================================
+// CHART RENDERERS
+// ============================================================
+function renderQ1(data) {
+  const c = count(data, 'role');
+  const order = ['STEM','Humanities','Arts','Support','Admin'];
+  const labels = order.filter(k=>c[k]);
+  const vals = labels.map(k=>c[k]||0);
+  makeBar('q1', labels, [{ label:'Responses', data:vals, backgroundColor: PALETTE.slice(0,labels.length), borderRadius: 4, borderWidth: 0 }]);
+}
+ 
+function renderQ2(data) {
+  const order = ["Highly Proficient","Regular","Occasional","Tried","Never"];
+  const labels = ["Highly Proficient","Regular","Occasional","Tried, Not Regular","Never Used"];
+  const c = count(data, 'fam');
+  const vals = order.map(k=>c[k]||0);
+  makeBar('q2', labels, [{ label:'Responses', data:vals, backgroundColor: PALETTE.slice(0,5), borderRadius: 4, borderWidth: 0 }]);
+}
+ 
+function renderQ3(data) {
+  const mc = countMulti(data, 'q3');
+  const se = sortedEntries(mc).slice(0,10);
+  makeBar('q3', se.map(e=>e[0]), [{ label:'Count', data:se.map(e=>e[1]), backgroundColor:'#1a7a4a', borderRadius:3, borderWidth:0 }]);
+}
+ 
+function renderQ4(data) {
+  const labels = ["Yes — communicated","Varies by assignment","Informal","No — not yet","N/A"];
+  const c = count(data,'q4');
+  const vals = labels.map(l=>c[l]||0);
+  makeBar('q4', labels, [{ label:'Responses', data:vals, backgroundColor: PALETTE.slice(0,5), borderRadius:4, borderWidth:0 }]);
+}
+ 
+function renderQ5(data) {
+  const mc = countMulti(data,'q5');
+  const se = sortedEntries(mc).filter(e=>e[0].length>2).slice(0,10);
+  makeBar('q5', se.map(e=>e[0]), [{ label:'Count', data:se.map(e=>e[1]), backgroundColor:'#d4a017', borderRadius:3, borderWidth:0 }]);
+}
+ 
+function renderQ6(data) {
+  const labels = ["Yes, significantly","Yes, somewhat","Not much","No","N/A"];
+  const c = count(data,'q6');
+  const vals = labels.map(l=>c[l]||0);
+  makeBar('q6', labels, [{ label:'Responses', data:vals, backgroundColor:['#c84b31','#e07b39','#d4a017','#3d3d5c','#2563a8'], borderRadius:4, borderWidth:0 }]);
+}
+ 
+// Q7 main stacked/grouped/percent
+let q7MainMode = 'stacked';
+function buildQ7Data(data) {
+  const idx = {0:'brainstorm',1:'explain',2:'outline',3:'wording',4:'draft',5:'test'};
+  // get respondent indices matching filter
+  const matchIdx = data.map((r,i) => {
+    // find matching index in RAW
+    return RAW.indexOf(r);
+  }).filter(i=>i>=0);
+ 
+  const results = Q7_SCENARIOS.map((sc, si) => {
+    let acc=0, dep=0, not=0;
+    matchIdx.forEach(ri => {
+      const v = Q7_RAW[ri]?.[si];
+      if (v==="Acceptable") acc++;
+      else if (v==="Depends") dep++;
+      else if (v==="Not Acceptable") not++;
+    });
+    return {acc, dep, not, total: acc+dep+not};
+  });
+  return results;
+}
+ 
+function renderQ7Main(data) {
+  const res = buildQ7Data(data);
+  const labels = Q7_SCENARIOS.map(s=>s.label);
+  let datasets;
+  if (q7MainMode === 'percent') {
+    datasets = [
+      { label:'Acceptable', data: res.map(r=>r.total?Math.round(r.acc/r.total*100):0), backgroundColor:'#1a7a4a', borderRadius:0, stack:'s' },
+      { label:'Depends', data: res.map(r=>r.total?Math.round(r.dep/r.total*100):0), backgroundColor:'#d4a017', borderRadius:0, stack:'s' },
+      { label:'Not Acceptable', data: res.map(r=>r.total?Math.round(r.not/r.total*100):0), backgroundColor:'#c84b31', borderRadius:0, stack:'s' }
+    ];
+    makeBar('q7main', labels, datasets, {stacked:true, legend:true, yMax:100});
+  } else if (q7MainMode === 'stacked') {
+    datasets = [
+      { label:'Acceptable', data: res.map(r=>r.acc), backgroundColor:'#1a7a4a', borderRadius:0, stack:'s' },
+      { label:'Depends', data: res.map(r=>r.dep), backgroundColor:'#d4a017', borderRadius:0, stack:'s' },
+      { label:'Not Acceptable', data: res.map(r=>r.not), backgroundColor:'#c84b31', borderRadius:0, stack:'s' }
+    ];
+    makeBar('q7main', labels, datasets, {stacked:true, legend:true});
+  } else {
+    datasets = [
+      { label:'Acceptable', data: res.map(r=>r.acc), backgroundColor:'#1a7a4a', borderRadius:3 },
+      { label:'Depends', data: res.map(r=>r.dep), backgroundColor:'#d4a017', borderRadius:3 },
+      { label:'Not Acceptable', data: res.map(r=>r.not), backgroundColor:'#c84b31', borderRadius:3 }
+    ];
+    makeBar('q7main', labels, datasets, {legend:true});
+  }
+}
+ 
+function switchQ7Main(mode, btn) {
+  q7MainMode = mode;
+  document.querySelectorAll('#q7main-stacked,#q7main-pct,#q7main-grouped').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderQ7Main(getFiltered());
+}
+ 
+// Mini scenario charts
+let miniModes = {};
+function renderScenarioMinis(data) {
+  const grid = document.querySelector('.scenario-grid');
+  grid.innerHTML = '';
+  const matchIdx = data.map(r => RAW.indexOf(r)).filter(i=>i>=0);
+ 
+  Q7_SCENARIOS.forEach((sc, si) => {
+    let acc=0, dep=0, not=0;
+    matchIdx.forEach(ri => {
+      const v = Q7_RAW[ri]?.[si];
+      if (v==="Acceptable") acc++;
+      else if (v==="Depends") dep++;
+      else if (v==="Not Acceptable") not++;
+    });
+ 
+    const id = 'mini_'+sc.key;
+    if (!miniModes[id]) miniModes[id] = 'pie';
+ 
+    const div = document.createElement('div');
+    div.className = 'scenario-mini';
+    div.innerHTML = `
+      <div class="scenario-mini-title">${sc.label}</div>
+      <div class="scenario-mini-sub">${sc.sub}</div>
+      <div class="scenario-mini-toggle">
+        <button class="${miniModes[id]==='pie'?'active':''}" onclick="switchMini('${id}','pie',this)">Pie</button>
+        <button class="${miniModes[id]==='doughnut'?'active':''}" onclick="switchMini('${id}','doughnut',this)">Donut</button>
+        <button class="${miniModes[id]==='bar'?'active':''}" onclick="switchMini('${id}','bar',this)">Bar</button>
+      </div>
+      <div class="scenario-mini-chart"><canvas id="${id}"></canvas></div>`;
+    grid.appendChild(div);
+    renderMiniChart(id, miniModes[id], [acc, dep, not]);
+  });
+}
+ 
+function renderMiniChart(id, type, vals) {
+  const ctx = document.getElementById(id);
+  if (!ctx) return;
+  if (chartInstances[id]) chartInstances[id].destroy();
+  const labels = ['Acceptable','Depends','Not Acceptable'];
+  const colors = ['#1a7a4a','#d4a017','#c84b31'];
+  if (type === 'bar') {
+    chartInstances[id] = new Chart(ctx, { type:'bar', data:{ labels, datasets:[{ data:vals, backgroundColor:colors, borderRadius:3, borderWidth:0 }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{display:false}, tooltip:{ backgroundColor:'#1a1a2e', titleColor:'#ffffff', bodyColor:'#b0aec8', padding:8, titleFont:{family:'DM Sans',weight:'600'}, bodyFont:{family:'DM Sans',size:11} } }, scales:{ x:{ticks:{color:'#3d3d5c',font:{family:'DM Sans',size:10}},grid:{color:'rgba(26,26,46,0.06)'}}, y:{ticks:{color:'#3d3d5c',font:{family:'DM Sans',size:10}},grid:{color:'rgba(26,26,46,0.06)'}} } } });
+  } else {
+    chartInstances[id] = new Chart(ctx, { type, data:{ labels, datasets:[{ data:vals, backgroundColor:colors, borderColor:'#ffffff', borderWidth:2 }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{display:true,position:'bottom',labels:{color:'#3d3d5c',font:{family:'DM Sans',size:9},boxWidth:8,padding:6}}, tooltip:{ backgroundColor:'#1a1a2e', titleColor:'#ffffff', bodyColor:'#b0aec8', padding:8, titleFont:{family:'DM Sans',weight:'600'}, bodyFont:{family:'DM Sans',size:11} } } } });
+  }
+}
+ 
+function switchMini(id, type, btn) {
+  miniModes[id] = type;
+  const parent = btn.closest('.scenario-mini');
+  parent.querySelectorAll('.scenario-mini-toggle button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const matchIdx = getFiltered().map(r=>RAW.indexOf(r)).filter(i=>i>=0);
+  const si = Q7_SCENARIOS.findIndex(s=>'mini_'+s.key===id);
+  let acc=0,dep=0,not=0;
+  matchIdx.forEach(ri=>{ const v=Q7_RAW[ri]?.[si]; if(v==="Acceptable")acc++; else if(v==="Depends")dep++; else if(v==="Not Acceptable")not++; });
+  renderMiniChart(id, type, [acc,dep,not]);
+}
+ 
+// Q8
+let q8RoleMode = 'percent';
+function renderQ8(data) {
+  const order = ["Very consistent","Somewhat consistent","Not consistent","No idea"];
+  const labels = ["Very consistent","Somewhat consistent","Varies significantly","No idea"];
+  const c = count(data,'q8');
+  const vals = [c["Very consistent"]||0, c["Somewhat consistent"]||0, c["Not consistent"]||0, c["No idea"]||0];
+  makeBar('q8', labels, [{ label:'Responses', data:vals, backgroundColor:['#1a7a4a','#d4a017','#c84b31','#3d3d5c'], borderRadius:4, borderWidth:0 }]);
+}
+ 
+function renderQ8Role(data) {
+  const roles = ["STEM","Humanities","Arts","Support","Admin"];
+  const cons = ["Very consistent","Somewhat consistent","Not consistent","No idea"];
+  const conLabels = ["Very consistent","Somewhat consistent","Varies significantly","No idea"];
+  const conColors = ['#1a7a4a','#d4a017','#c84b31','#3d3d5c'];
+ 
+  const roleCounts = {};
+  roles.forEach(role => {
+    const roleData = data.filter(r=>r.role===role);
+    roleCounts[role] = cons.map(c => roleData.filter(r=>r.q8===c).length);
+  });
+ 
+  const roleTotals = {};
+  roles.forEach(r => roleTotals[r] = roleCounts[r].reduce((a,b)=>a+b,0)||1);
+ 
+  const filtRoles = roles.filter(r=>roleTotals[r]>0);
+ 
+  let datasets;
+  if (q8RoleMode === 'percent') {
+    datasets = cons.map((c,ci) => ({ label:conLabels[ci], data:filtRoles.map(r=>Math.round(roleCounts[r][ci]/roleTotals[r]*100)), backgroundColor:conColors[ci], stack:'s', borderRadius:0 }));
+    makeBar('q8role', filtRoles, datasets, {stacked:true, legend:true, yMax:100});
+  } else if (q8RoleMode === 'stacked') {
+    datasets = cons.map((c,ci) => ({ label:conLabels[ci], data:filtRoles.map(r=>roleCounts[r][ci]), backgroundColor:conColors[ci], stack:'s', borderRadius:0 }));
+    makeBar('q8role', filtRoles, datasets, {stacked:true, legend:true});
+  } else {
+    datasets = cons.map((c,ci) => ({ label:conLabels[ci], data:filtRoles.map(r=>roleCounts[r][ci]), backgroundColor:conColors[ci], borderRadius:3 }));
+    makeBar('q8role', filtRoles, datasets, {legend:true});
+  }
+}
+ 
+function switchQ8Role(mode, btn) {
+  q8RoleMode = mode;
+  document.querySelectorAll('#q8role-pct,#q8role-stacked,#q8role-grouped').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderQ8Role(getFiltered());
+}
+ 
+// Q9
+const Q9_LABELS = [
+  "Data privacy",
+  "AI work submitted as own",
+  "Student skill dependency",
+  "Access gap (premium tools)",
+  "Inaccurate/biased info",
+  "Faculty unequipped for misuse",
+  "Inconsistent expectations",
+  "IP rights of creators"
+];
+const Q9_SHORT = ["Privacy","AI Cheating","Dependency","Access Gap","Misinformation","Faculty Unequipped","Inconsistency","IP Rights"];
+ 
+function renderQ9Avg(data) {
+  const avgs = Q9_LABELS.map((_,i) => {
+    const vals = data.map(r=>r.q9[i]).filter(v=>v>0);
+    return avg(vals);
+  });
+  const stds = Q9_LABELS.map((_,i) => {
+    const vals = data.map(r=>r.q9[i]).filter(v=>v>0);
+    return std(vals);
+  });
+ 
+  if (chartInstances['q9avg']?.config?.type === 'radar') {
+    makeRadar('q9avg', Q9_SHORT, [{
+      label: 'Avg Concern',
+      data: avgs,
+      borderColor: '#1a7a4a',
+      backgroundColor: 'rgba(26,122,74,0.12)',
+      pointBackgroundColor: '#1a7a4a',
+      pointRadius: 4
+    }]);
+    return;
+  }
+ 
+  const ctx = document.getElementById('q9avg');
+  if (!ctx) return;
+  if (chartInstances['q9avg']) chartInstances['q9avg'].destroy();
+  const o = baseOptions(false);
+  o.scales.y.min = 0; o.scales.y.max = 5;
+  chartInstances['q9avg'] = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: Q9_SHORT,
+      datasets: [{ label:'Avg Concern', data: avgs, backgroundColor: avgs.map(v=>v>=4?'#c84b31':v>=3?'#d4a017':'#1a7a4a'), borderRadius:4, borderWidth:0,
+        errorBars: stds
+      }]
+    },
+    options: o
+  });
+}
+ 
+let q9DistMode = 'stacked';
+function renderQ9Dist(data) {
+  const ratings = [1,2,3,4,5];
+  const ratingColors = ['#4ade80','#a3e635','#facc15','#fb923c','#f87171'];
+  const ratingLabels = ratings.map(r=>r===1?'1 (not concerned)':r===5?'5 (very concerned)':String(r));
+ 
+  const dist = Q9_LABELS.map((_,qi) => {
+    return ratings.map(r => data.filter(row=>{
+      const v = row.q9[qi];
+      return v===r || (r===1&&v===1) || (r===5&&v===5);
+    }).length);
+  });
+ 
+  let datasets;
+  if (q9DistMode === 'percent') {
+    const totals = Q9_LABELS.map((_,qi) => dist[qi].reduce((a,b)=>a+b,0)||1);
+    datasets = ratings.map((r,ri) => ({
+      label: ratingLabels[ri],
+      data: Q9_LABELS.map((_,qi) => Math.round(dist[qi][ri]/totals[qi]*100)),
+      backgroundColor: ratingColors[ri], stack:'s', borderRadius:0
+    }));
+    makeBar('q9dist', Q9_SHORT, datasets, {stacked:true, legend:true, yMax:100});
+  } else if (q9DistMode === 'stacked') {
+    datasets = ratings.map((r,ri) => ({
+      label: ratingLabels[ri],
+      data: Q9_LABELS.map((_,qi) => dist[qi][ri]),
+      backgroundColor: ratingColors[ri], stack:'s', borderRadius:0
+    }));
+    makeBar('q9dist', Q9_SHORT, datasets, {stacked:true, legend:true});
+  } else {
+    datasets = ratings.map((r,ri) => ({
+      label: ratingLabels[ri],
+      data: Q9_LABELS.map((_,qi) => dist[qi][ri]),
+      backgroundColor: ratingColors[ri], borderRadius:3
+    }));
+    makeBar('q9dist', Q9_SHORT, datasets, {legend:true});
+  }
+}
+ 
+function switchQ9Dist(mode, btn) {
+  q9DistMode = mode;
+  document.querySelectorAll('#q9dist-stacked,#q9dist-pct,#q9dist-grouped').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderQ9Dist(getFiltered());
+}
+ 
+function renderQ9Radar(data) {
+  const roles = ["STEM","Humanities","Arts","Support","Admin"];
+  const roleColors = ['#c84b31','#2563a8','#1a7a4a','#d4a017','#8b5cf6'];
+  const datasets = roles.map((role, ri) => {
+    const rd = data.filter(r=>r.role===role);
+    if (rd.length === 0) return null;
+    const avgs = Q9_LABELS.map((_,qi) => avg(rd.map(r=>r.q9[qi]).filter(v=>v>0)));
+    return { label: role, data: avgs, borderColor: roleColors[ri], backgroundColor: roleColors[ri].replace(')', ',0.1)').replace('rgb','rgba'), pointBackgroundColor: roleColors[ri], pointRadius: 3, borderWidth: 2 };
+  }).filter(Boolean);
+ 
+  if (chartInstances['q9radar']?.config?.type === 'line') {
+    const ctx = document.getElementById('q9radar');
+    if (chartInstances['q9radar']) chartInstances['q9radar'].destroy();
+    const o = baseOptions(true);
+    o.scales.y = { min:0, max:5, ticks:{color:'#3d3d5c',font:{family:'DM Sans',size:10}}, grid:{color:'rgba(26,26,46,0.06)'} };
+    chartInstances['q9radar'] = new Chart(ctx, { type:'line', data:{labels:Q9_SHORT, datasets}, options:o });
+    return;
+  }
+  makeRadar('q9radar', Q9_SHORT, datasets);
+}
+ 
+function renderQ10(data) {
+  const mc = countMulti(data,'q10');
+  const se = sortedEntries(mc).slice(0,10);
+  makeBar('q10', se.map(e=>e[0]), [{ label:'Count', data:se.map(e=>e[1]), backgroundColor:'#4a90d9', borderRadius:3, borderWidth:0 }]);
+}
+ 
+function renderQ11(data) {
+  const mc = countMulti(data,'q11');
+  const se = sortedEntries(mc).filter(e=>e[0].length>3).slice(0,10);
+  makeBar('q11', se.map(e=>e[0]), [{ label:'Count', data:se.map(e=>e[1]), backgroundColor:'#8b5cf6', borderRadius:3, borderWidth:0 }]);
+}
+ 
+function renderQ12() {
+  const grid = document.getElementById('quotes-grid');
+  grid.innerHTML = '';
+  Q12_QUOTES.forEach(q => {
+    const div = document.createElement('div');
+    div.className = 'quote-card';
+    div.innerHTML = `<div class="quote-role">${q.role}</div>${q.text}`;
+    grid.appendChild(div);
+  });
+}
+ 
+// ============================================================
+// TOGGLE CHART TYPE
+// ============================================================
+function toggleChart(id, btn, type) {
+  const parent = btn.closest('.chart-card, .chart-card-header');
+  const toggleContainer = btn.closest('.chart-toggle');
+  if (toggleContainer) {
+    toggleContainer.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  const data = getFiltered();
+  // Special renderers
+  if (id === 'q9avg') {
+    if (type === 'radar') {
+      makeRadar('q9avg', Q9_SHORT, [{
+        label:'Avg Concern', data: Q9_LABELS.map((_,i)=>avg(data.map(r=>r.q9[i]).filter(v=>v>0))),
+        borderColor:'#1a7a4a', backgroundColor:'rgba(26,122,74,0.12)', pointBackgroundColor:'#1a7a4a', pointRadius:4
+      }]);
+    } else if (type === 'horizontalBar') {
+      const avgs = Q9_LABELS.map((_,i)=>avg(data.map(r=>r.q9[i]).filter(v=>v>0)));
+      const ctx = document.getElementById('q9avg');
+      if (chartInstances['q9avg']) chartInstances['q9avg'].destroy();
+      const o = baseOptions(false); o.indexAxis='y'; o.scales.x={min:0,max:5,ticks:{color:'#3d3d5c',font:{family:'DM Sans',size:10}},grid:{color:'rgba(26,26,46,0.06)'}};
+      chartInstances['q9avg'] = new Chart(ctx, { type:'bar', data:{labels:Q9_SHORT,datasets:[{label:'Avg Concern',data:avgs,backgroundColor:avgs.map(v=>v>=4?'#c84b31':v>=3?'#d4a017':'#1a7a4a'),borderRadius:3,borderWidth:0}]}, options:o });
+    } else {
+      renderQ9Avg(data);
+    }
+    return;
+  }
+  if (id === 'q9radar') {
+    if (type === 'line') {
+      const roles = ["STEM","Humanities","Arts","Support","Admin"];
+      const roleColors = ['#c84b31','#2563a8','#1a7a4a','#d4a017','#8b5cf6'];
+      const datasets = roles.map((role,ri)=>{ const rd=data.filter(r=>r.role===role); if(!rd.length)return null; const avgs=Q9_LABELS.map((_,qi)=>avg(rd.map(r=>r.q9[qi]).filter(v=>v>0))); return {label:role,data:avgs,borderColor:roleColors[ri],backgroundColor:'transparent',pointBackgroundColor:roleColors[ri],pointRadius:3,borderWidth:2}; }).filter(Boolean);
+      const ctx = document.getElementById('q9radar');
+      if (chartInstances['q9radar']) chartInstances['q9radar'].destroy();
+      const o = baseOptions(true); o.scales.y={min:0,max:5,ticks:{color:'#3d3d5c',font:{family:'DM Sans',size:10}},grid:{color:'rgba(26,26,46,0.06)'}};
+      chartInstances['q9radar'] = new Chart(ctx, {type:'line',data:{labels:Q9_SHORT,datasets},options:o});
+    } else { renderQ9Radar(data); }
+    return;
+  }
+ 
+  // Generic toggles
+  const renderMap = {q1:renderQ1,q2:renderQ2,q3:renderQ3,q4:renderQ4,q5:renderQ5,q6:renderQ6,q8:renderQ8,q10:renderQ10,q11:renderQ11};
+  if (type === 'pie' || type === 'doughnut' || type === 'polarArea') {
+    // get current bar data to convert
+    const inst = chartInstances[id];
+    if (inst) {
+      const labels = inst.data.labels;
+      const dset = inst.data.datasets[0];
+      makePie(id, labels, dset.data, type);
+    }
+    return;
+  }
+  if (type === 'horizontalBar') {
+    const inst = chartInstances[id];
+    if (inst) {
+      const labels = inst.data.labels;
+      const datasets = inst.data.datasets.map(d=>({...d,borderRadius:3}));
+      makeBar(id, labels, datasets, {horizontal:true, legend: datasets.length>1});
+    }
+    return;
+  }
+  if (type === 'bar' && renderMap[id]) { renderMap[id](data); }
+}
+ 
+// ============================================================
+// FULL RENDER
+// ============================================================
+function renderAll() {
+  const data = getFiltered();
+  updateKPIs(data);
+  renderQ1(data);
+  renderQ2(data);
+  renderQ3(data);
+  renderQ4(data);
+  renderQ5(data);
+  renderQ6(data);
+  renderQ7Main(data);
+  renderScenarioMinis(data);
+  renderQ8(data);
+  renderQ8Role(data);
+  renderQ9Avg(data);
+  renderQ9Dist(data);
+  renderQ9Radar(data);
+  renderQ10(data);
+  renderQ11(data);
+  renderQ12();
+}
+ 
+// ============================================================
+// FILTER LISTENERS
+// ============================================================
+document.querySelectorAll('[data-filter]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const filter = btn.dataset.filter;
+    const val = btn.dataset.val;
+    document.querySelectorAll(`[data-filter="${filter}"]`).forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    if (filter === 'role') activeRole = val;
+    if (filter === 'fam') activeFam = val;
+    renderAll();
+  });
+});
+ 
+// Initial render
+renderAll();
+</script>
+</body>
+</html>
